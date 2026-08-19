@@ -1,0 +1,17 @@
+{
+  "title": "PR #856 — scroll único na listagem catálogo v2 [VEN-530]",
+  "prUrl": "https://github.com/teceo-company/rede-b2b-web/pull/856",
+  "threads": [
+    {
+      "id": "t1",
+      "file": "src/components/v2/layout/ObjectScreen/components/ObjectStickyLayout.tsx",
+      "language": "tsx",
+      "startLine": 18,
+      "highlightStart": 36,
+      "highlightEnd": 43,
+      "code": "  const { padding: workspacePadding } = useWorkspacePadding();\n\n  return (\n    <Stack sx={{ height: '100%', minHeight: 0, bgcolor: 'transparent' }}>\n      {header}\n      <Stack\n        direction=\"row\"\n        sx={{\n          position: 'relative',\n          flex: 1,\n          minHeight: 0,\n          overflow: 'hidden',\n          mr: -workspacePadding,\n        }}\n      >\n        <Stack sx={{ flex: 1, minWidth: 0, minHeight: 0 }}>\n          <ScrollableSection ref={setScrollParent} bleed={false} sx={{ mb: 1 }}>\n            {afterHeaderSlots}\n            <Box\n              ref={setStickyToolbar}\n              sx={{ position: 'sticky', top: 0, zIndex: 2, pb: 1.5, bgcolor: 'background.paper' }}\n            >\n              {tabsRow}\n              {afterToolbarSlots}\n              {filterBarRegion}\n            </Box>\n            {content}\n          </ScrollableSection>\n        </Stack>",
+      "explanation": "Problema: a barra de filtros agora fica fixa no topo (sticky) junto com as abas, e a altura dela cresce conforme o usuário ativa filtros.\n\nAntes, no ObjectDefaultLayout, o filterBarRegion ficava fora do scroller, acima do conteúdo. Neste PR, no ObjectStickyLayout, o filterBarRegion passou pra DENTRO do Box com position:sticky (junto de tabsRow e afterToolbarSlots).\n\nO FilterBar no desktop usa flexWrap:'wrap' (src/components/v2/ui/FilterBar/filterBar.styles.ts:34), então quando o usuário ativa vários filtros os chips quebram pra segunda/terceira linha e a barra fica mais alta. Como ela está dentro do sticky, essa altura extra gruda no topo e come área de scroll o tempo todo, não só ao rolar. Em telas menores sobra pouco espaço pra listagem.\n\nNão é bug de código, é um tradeoff de layout. Vale confirmar com o time dono do ObjectScreen se o filtro deve mesmo grudar junto das abas, ou ficar fora do sticky. O resto do PR (mecânica do StickyToolbar, remoção do scroller da lista, sinal do offset no scrollToIndex) foi verificado e está correto.",
+      "comment": "[dúvida]: aqui o filterBarRegion ficou dentro do Box sticky junto das abas, e no desktop os chips do filtro quebram em várias linhas. daí com vários filtros ativos a toolbar cresce e come scroll o tempo todo. era pra grudar junto ou ficar fora do sticky?"
+    }
+  ]
+}
